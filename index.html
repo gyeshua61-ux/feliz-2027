@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Feliz Año Nuevo</title>
-<meta name="claude:search" content="Una galaxia 3D que gira con un saludo de Feliz Año Nuevo y fuegos artificiales al tocar. Tarjeta animada de felicitación.">
+<meta name="claude:search" content="Tarjeta animada de Feliz Año Nuevo con una vía láctea en movimiento sobre una ciudad nocturna reflejada en el agua. Fuegos artificiales salen de los edificios y al tocar el cielo.">
 <link href="https://fonts.googleapis.com/css2?family=Parisienne&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--cielo:#05030f;--texto:#fff3d6;--brillo:#c77dff}
+:root{color-scheme:dark;--cielo:#02030a;--texto:#f6efe2}
 *{margin:0}
+html,body{height:100%}
 body{background:var(--cielo);color:var(--texto);overflow:hidden;touch-action:none;user-select:none;text-align:center;font-family:Georgia,serif}
-canvas{position:fixed;inset:0}
+canvas{position:fixed;inset:0;width:100%;height:100%}
 h1,p{position:fixed;left:16px;right:16px;pointer-events:none}
-h1{top:6vh;font:400 clamp(3.4rem,17vw,7rem)/1.15 Parisienne,cursive;color:#f1ede4;text-shadow:0 0 14px #0008,0 0 22px #ffffff55}
-p{bottom:calc(3vh + env(safe-area-inset-bottom,0px));color:#e8e2d6;font-size:1.12rem;line-height:1.7;letter-spacing:.03em;max-width:21em;margin:0 auto;text-shadow:0 1px 3px #000,0 0 14px #000}
-p::before{content:"";display:block;width:48px;height:1px;background:#e8e2d699;margin:0 auto 12px}
+h1{top:calc(5vh + env(safe-area-inset-top,0px));font:400 clamp(3.2rem,15vw,7rem)/1.15 Parisienne,cursive;text-shadow:0 2px 6px #000,0 0 24px #000a}
+p{bottom:calc(2.5vh + env(safe-area-inset-bottom,0px));font-size:1.08rem;line-height:1.6;max-width:21em;margin:0 auto;text-shadow:0 1px 3px #000,0 0 14px #000}
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="Galaxia girando"></canvas>
+<canvas id="c" aria-label="Vía láctea sobre una ciudad con fuegos artificiales"></canvas>
 <h1 id="titulo"></h1>
 <p id="mensaje"></p>
 <script>
@@ -28,166 +28,312 @@ const MENSAJE = "Que en este año que empieza se hagan realidad todas tus metas.
 
 document.getElementById("titulo").textContent = TITULO;
 document.getElementById("mensaje").textContent = MENSAJE;
+
 const c = document.getElementById("c"), x = c.getContext("2d");
-let W, H;
-function medir(){
-  const d = devicePixelRatio || 1;
-  W = innerWidth; H = innerHeight;
-  c.width = W*d; c.height = H*d; c.style.width = W+"px"; c.style.height = H+"px";
-  x.setTransform(d,0,0,d,0,0);
-}
-onresize = medir; medir();
-
-const colores = ["#fff3d6","#ffb86b","#c77dff","#6fa8ff","#ff6fb5"];
-const azar = () => (Math.random()+Math.random()+Math.random()-1.5)/1.5;
-const nubes = {};
-function nube(color){
-  if (!nubes[color]){
-    const l = document.createElement("canvas"); l.width = l.height = 32;
-    const g = l.getContext("2d"), d = g.createRadialGradient(16,16,0,16,16,16);
-    d.addColorStop(0,color); d.addColorStop(1,"transparent");
-    g.fillStyle = d; g.fillRect(0,0,32,32); nubes[color] = l;
-  }
-  return nubes[color];
-}
-const fondo = Array.from({length:320}, () => ({x:Math.random(), y:Math.random(), t:Math.random()*1.2+.3, f:Math.random()*6}));
-
-// La galaxia se pinta una sola vez y luego se gira
-const disco = document.createElement("canvas"); disco.width = disco.height = 1000;
-(() => {
-  const g = disco.getContext("2d"), M = 500;
-  const brazo = (i, r, ancho) => i%2*Math.PI + Math.log(r*9+1)*2.7 + azar()*ancho;
-  const mancha = (r, a, tam, color, alfa) => {
-    g.globalAlpha = alfa;
-    g.drawImage(nube(color), M+Math.cos(a)*r*470-tam/2, M+Math.sin(a)*r*470-tam/2, tam, tam);
-  };
-  g.globalCompositeOperation = "lighter";
-  mancha(0,0,820,"#53628a",.35);
-  for (let i=0;i<1400;i++){ const r = .08+Math.random()*.82; mancha(r, brazo(i,r,.9), 30+Math.random()*60, i%3 ? "#7d93c4" : "#a9b4d0", .07); }
-  g.globalCompositeOperation = "source-over";
-  for (let i=0;i<900;i++){ const r = .12+Math.random()*.7; mancha(r, brazo(i,r,.4)-.45, 12+Math.random()*26, "#140b0a", .22); }
-  g.globalCompositeOperation = "lighter";
-  for (let i=0;i<140;i++){ const r = .2+Math.random()*.68; mancha(r, brazo(i,r,.3), 8+Math.random()*14, "#d9859c", .55); }
-  for (let i=0;i<16000;i++){
-    const r = Math.min(Math.abs(azar())*.5+Math.random()*.75, 1);
-    const a = i%4 ? brazo(i,r,1.5) : Math.random()*Math.PI*2;
-    g.globalAlpha = .25+Math.random()*.6;
-    g.fillStyle = r<.25 ? "#ffe6bf" : (i%3 ? "#cbdaff" : "#ffffff");
-    const t = Math.random()<.01 ? 2.6 : Math.random()*1.3+.4;
-    g.fillRect(M+Math.cos(a)*r*470, M+Math.sin(a)*r*470, t, t);
-  }
-  mancha(0,0,380,"#e8b878",.7);
-  mancha(0,0,200,"#ffdfae",.9);
-  mancha(0,0,80,"#fffaf0",1);
-})();
-const urbe = document.createElement("canvas");
-let altoUrbe = 0;
-function pintarCiudad(){
-  const d = devicePixelRatio || 1;
-  altoUrbe = H*.34;
-  urbe.width = W*d; urbe.height = altoUrbe*d;
-  const g = urbe.getContext("2d"); g.setTransform(d,0,0,d,0,0);
-  const suelo = altoUrbe*.74;
-  const halo = g.createLinearGradient(0,suelo-altoUrbe*.5,0,suelo);
-  halo.addColorStop(0,"transparent"); halo.addColorStop(1,"rgba(190,150,125,.28)");
-  g.fillStyle = halo; g.fillRect(0,0,W,suelo);
-  // tres planos: lejos, medio y cerca
-  [["#24243a",.62,.45],["#151626",.48,.6],["#080912",.34,.75]].forEach(([tono,alto,luz]) => {
-    for (let px = -8; px < W; ){
-      const an = 18+Math.random()*26, h = altoUrbe*alto*(.4+Math.random()*.6), py = suelo-h;
-      const cara = g.createLinearGradient(px,0,px+an,0);
-      cara.addColorStop(0,tono); cara.addColorStop(.68,tono); cara.addColorStop(.7,"#04050b"); cara.addColorStop(1,"#04050b");
-      g.fillStyle = cara; g.fillRect(px,py,an,h);
-      g.fillStyle = "rgba(190,200,235,.22)"; g.fillRect(px,py,an,1);
-      const techo = Math.random();
-      g.fillStyle = tono;
-      if (techo<.25){ g.fillRect(px+an*.18,py-7,an*.5,7); g.fillRect(px+an*.3,py-12,an*.25,5); }
-      else if (techo<.4){ g.beginPath(); g.moveTo(px+an*.15,py); g.lineTo(px+an*.45,py-18); g.lineTo(px+an*.75,py); g.fill(); }
-      if (techo>.84){ g.fillRect(px+an/2,py-22,1,22); g.fillStyle = "#ff6a5a"; g.fillRect(px+an/2-.5,py-23,2,2); }
-      const calida = Math.random()<.75 ? "#ffcf8a" : "#cfe0ff";
-      for (let wy = py+4; wy < suelo-3; wy += 5){
-        const piso = Math.random();
-        for (let wx = px+3; wx < px+an-3; wx += 4){
-          const encendida = piso<.08 || (piso<.8 && Math.random()<.3);
-          g.globalAlpha = encendida ? luz*(.55+Math.random()*.45) : .07;
-          g.fillStyle = encendida ? calida : "#8fa3cc";
-          g.fillRect(wx,wy,2,2.6);
-        }
-      }
-      g.globalAlpha = 1;
-      px += an+Math.random()*3;
-    }
-  });
-  // reflejo en el agua
-  g.fillStyle = "#05060d"; g.fillRect(0,suelo,W,altoUrbe-suelo);
-  for (let y = 0; y < altoUrbe-suelo; y += 3){
-    g.globalAlpha = .55*(1-y/(altoUrbe-suelo));
-    g.drawImage(urbe, 0, (suelo-y*1.6-3)*d, W*d, 2*d, Math.sin(y)*3, suelo+y, W, 2);
-  }
-  g.globalAlpha = 1;
-}
-function ciudad(){ x.drawImage(urbe, 0, H-altoUrbe, W, altoUrbe); }
-pintarCiudad();
-addEventListener("resize", pintarCiudad);
-let chispas = [], inclinacion = 1.05, giro = 0;
+const lienzo = () => document.createElement("canvas");
+const cielo = lienzo(), urbe = lienzo(), espejo = lienzo(), fx = lienzo(), f = fx.getContext("2d");
 const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W, H, D, S, suelo, azoteas = [], estrellas = [], cohetes = [], chispas = [], destello = 0, colorDestello = "#000";
 
-function dibujar(){
-  x.globalCompositeOperation = "source-over";
-  x.globalAlpha = 1; x.fillStyle = "rgba(5,3,15,.35)"; x.fillRect(0,0,W,H);
-  x.globalCompositeOperation = "lighter";
-  for (const f of fondo){
-    x.globalAlpha = .35+.3*Math.sin(performance.now()/700+f.f); x.fillStyle = "#fff";
-    x.fillRect(f.x*W, f.y*H, f.t, f.t);
-  }
-  x.globalAlpha = 1;
-  const R = Math.min(W*.72, H*.52);
-  if (!quieto) giro += .0012;
-  x.save();
-  x.translate(W/2, H*.5);
-  x.rotate(-.38);
-  x.scale(1, Math.max(.2, Math.cos(inclinacion)));
-  x.rotate(giro);
-  x.globalAlpha = .42;
-  x.drawImage(disco, -R, -R, R*2, R*2);
-  x.restore();
-  chispas = chispas.filter(p => p.vida > 0);
-  for (const p of chispas){
-    p.x += p.vx; p.y += p.vy; p.vy += .04; p.vida -= .014;
-    x.globalAlpha = Math.max(p.vida,0); x.fillStyle = p.color; x.fillRect(p.x,p.y,3,3);
-  }
-  cohetes = cohetes.filter(k => {
-    k.y -= k.v;
-    x.globalAlpha = 1; x.fillStyle = "#ffe7b8"; x.fillRect(k.x, k.y, 2, 9);
-    if (k.y > k.meta) return true;
-    fuego(k.x, k.y); return false;
+// ---------- VÍA LÁCTEA (se calcula una vez en la GPU) ----------
+const SOMBREADOR = `
+precision highp float;
+uniform float S,U;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),g=fract(p);g=g*g*(3.-2.*g);
+ return mix(mix(h(i),h(i+vec2(1,0)),g.x),mix(h(i+vec2(0,1)),h(i+1.),g.x),g.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<6;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return v;}
+vec3 astros(vec2 px,float celda,float prob,float brillo){
+ vec2 i=floor(px/celda),g=fract(px/celda)-.5;
+ float r=h(i+celda);if(r>prob)return vec3(0);
+ vec2 o=vec2(h(i+7.1),h(i+3.7))-.5;
+ float d=length(g-o*.7)*celda, m=pow(h(i+9.3),5.);
+ vec3 t=mix(vec3(.7,.8,1.),vec3(1.,.85,.66),h(i+1.9));
+ return t*exp(-d*d/(.35+m*2.2))*(.2+m*1.6)*brillo;}
+void main(){
+ vec2 px=gl_FragCoord.xy-S*.5, p=px/U;
+ float a=1.08;
+ vec2 q=vec2(cos(a)*p.x+sin(a)*p.y, -sin(a)*p.x+cos(a)*p.y);
+ q.y+=(fbm(q*1.7)-.5)*.16;
+ float u=q.x,v=q.y;
+ float nucleo=exp(-pow((u+.18)/.36,2.));
+ float ancho=.13+.09*nucleo;
+ float banda=exp(-pow(v/ancho,2.));
+ float nubes=fbm(q*6.+3.), fino=fbm(q*22.);
+ vec3 col=vec3(.008,.012,.035)+vec3(.012,.022,.05)*fbm(p*2.);
+ col+=vec3(.16,.19,.30)*banda*(.25+1.3*nubes*nubes);
+ col+=vec3(.62,.43,.30)*nucleo*exp(-pow(v/(ancho*.7),2.))*(.25+1.5*pow(nubes,2.))*(.6+.8*fino);
+ col+=vec3(.28,.09,.17)*smoothstep(.58,.82,fbm(q*9.+11.))*banda*.7;
+ float w=fbm(q*4.+9.);
+ float polvo=smoothstep(.42,.72,fbm(q*vec2(5.,11.)+w*2.5))*exp(-pow((v-.015+(w-.5)*.12)/(ancho*.55),2.));
+ polvo=clamp(polvo+.6*smoothstep(.55,.78,fbm(q*17.))*banda,0.,.92);
+ col*=mix(vec3(1),vec3(.2,.15,.14),polvo);
+ float libre=1.-polvo*.8, k=max(U/800.,1.);
+ col+=astros(px,3.*k,.05+.5*banda*(.4+nubes),.5)*libre;
+ col+=astros(px,9.*k,.14+.3*banda,.8)*libre;
+ col+=astros(px,37.*k,.16,1.3);
+ col=1.-exp(-col*1.35);
+ gl_FragColor=vec4(pow(col,vec3(.95))+(h(px)-.5)/255.,1);
+}`;
+
+function pintarCielo(){
+  const gc = lienzo(); gc.width = gc.height = S;
+  const gl = gc.getContext("webgl");
+  cielo.width = cielo.height = S;
+  const g = cielo.getContext("2d");
+  g.fillStyle = "#050814"; g.fillRect(0,0,S,S);
+  if (!gl) return;
+  const pr = gl.createProgram();
+  [[gl.VERTEX_SHADER,"attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}"],[gl.FRAGMENT_SHADER,SOMBREADOR]].forEach(([t,s]) => {
+    const o = gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); gl.attachShader(pr,o);
   });
+  gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  gl.uniform1f(gl.getUniformLocation(pr,"S"), S);
+  gl.uniform1f(gl.getUniformLocation(pr,"U"), Math.min(W,H*.75)*D);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  g.drawImage(gc,0,0);
+}
+
+// ---------- CIUDAD 3D ----------
+function edificio(g,b){
+  const {px,an,py,h,p,luz} = b, vx = W/2, k = [.07,.1,.14][p];
+  const izq = px+an/2 < vx, ex = izq ? px+an : px;
+  const prof = (vx-ex)*k, hay = izq ? prof>0 : prof<0;
+  const pared = (color1,color2,x1,x2) => { const l = g.createLinearGradient(x1,0,x2,0); l.addColorStop(0,color1); l.addColorStop(1,color2); return l; };
+  const tono = Math.random()<.68 ? "#ffd08a" : "#cfe2ff";
+  // cara lateral en perspectiva
+  if (hay){
+    const y2 = py+(suelo-py)*k;
+    g.fillStyle = pared(["#1b1d33","#10121f","#080a12"][p],"#030409",ex,ex+prof);
+    g.beginPath(); g.moveTo(ex,py); g.lineTo(ex+prof,y2); g.lineTo(ex+prof,suelo); g.lineTo(ex,suelo); g.fill();
+    for (let s = .12; s < .95; s += 3.4/Math.max(Math.abs(prof),4)){
+      for (let t = .03; t < .97; t += 5/h){
+        if (Math.random()>.22) continue;
+        g.globalAlpha = luz*(.25+Math.random()*.4); g.fillStyle = tono;
+        const arriba = py+(y2-py)*s;
+        g.fillRect(ex+prof*s, arriba+(suelo-arriba)*t, 1.3, 2);
+      }
+    }
+    g.globalAlpha = 1;
+  }
+  // fachada de cristal
+  const f1 = [["#343754","#22243c"],["#222540","#111324"],["#141726","#07080f"]][p];
+  g.fillStyle = pared(izq?f1[1]:f1[0], izq?f1[0]:f1[1], px, px+an); g.fillRect(px,py,an,h);
+  const oficina = Math.random()<.3;
+  for (let wy = py+4; wy < suelo-3; wy += 4.6){
+    const piso = Math.random();
+    if (oficina && piso<.12){ g.globalAlpha = luz*.7; g.fillStyle = tono; g.fillRect(px+1.5,wy,an-3,2.2); continue; }
+    for (let wx = px+2.4; wx < px+an-2.4; wx += 3.5){
+      const on = piso<.8 && Math.random()<.3;
+      g.globalAlpha = on ? luz*(.4+Math.random()*.6) : .09;
+      g.fillStyle = on ? tono : "#8ea6d8";
+      g.fillRect(wx,wy,2,2.7);
+    }
+  }
+  g.globalAlpha = .12; g.fillStyle = "#000";
+  for (let wx = px+an*.33; wx < px+an-2; wx += an*.33) g.fillRect(wx,py,1.4,h);
+  g.globalAlpha = 1;
+  g.fillStyle = "rgba(190,210,255,.45)"; g.fillRect(px,py,an,.8); g.fillRect(izq?px+an-.8:px,py,.8,h);
+  // coronación
+  const r = Math.random(), m = px+an/2;
+  g.fillStyle = f1[1];
+  if (r<.2){ g.fillRect(px+an*.15,py-8,an*.7,8); g.fillRect(px+an*.3,py-15,an*.4,7); g.fillRect(m-.5,py-30,1,16); }
+  else if (r<.32){ g.beginPath(); g.moveTo(px,py); g.lineTo(m,py-an*.9); g.lineTo(px+an,py); g.fill(); g.fillStyle = "#ffdca0"; g.fillRect(px+2,py-1.5,an-4,1.2); }
+  else if (r<.42){ g.fillRect(m-.6,py-26,1.2,26); g.fillStyle = "#ff5a4a"; g.fillRect(m-1.2,py-28,2.4,2.4); }
+  // neblina al pie
+  const n = g.createLinearGradient(0,suelo-H*.07,0,suelo);
+  n.addColorStop(0,"transparent"); n.addColorStop(1,"rgba(255,165,95,"+[.3,.2,.12][p]+")");
+  g.fillStyle = n; g.fillRect(px,suelo-H*.07,an,H*.07);
+}
+function pintarCiudad(){
+  urbe.width = c.width; urbe.height = c.height;
+  const g = urbe.getContext("2d"); g.setTransform(D,0,0,D,0,0);
+  azoteas = [];
+  const halo = g.createLinearGradient(0,suelo-H*.28,0,suelo);
+  halo.addColorStop(0,"transparent"); halo.addColorStop(.75,"rgba(150,100,90,.25)"); halo.addColorStop(1,"rgba(255,180,110,.55)");
+  g.fillStyle = halo; g.fillRect(0,suelo-H*.28,W,H*.28);
+  [[.12,.45],[.17,.7],[.13,.95]].forEach(([alto,luz],p) => {
+    const lista = [];
+    for (let px = -6; px < W; ){
+      const an = 18+Math.random()*28;
+      const h = H*alto*(.35+Math.random()*.65)*(p===1 && Math.random()<.14 ? 1.55 : 1);
+      lista.push({px,an,h,py:suelo-h,p,luz});
+      px += an+Math.random()*(p===2 ? 7 : 2);
+    }
+    // primero los de las orillas, para que el centro quede delante
+    lista.sort((a,b) => Math.abs(b.px-W/2)-Math.abs(a.px-W/2)).forEach(b => {
+      edificio(g,b);
+      if (p>0) azoteas.push({x:b.px+b.an/2, y:b.py});
+    });
+  });
+  for (let px = 4; px < W; px += 8+Math.random()*12){
+    const r = g.createRadialGradient(px,suelo-2,0,px,suelo-2,6);
+    r.addColorStop(0,"#fff5d6"); r.addColorStop(.3,"rgba(255,170,80,.7)"); r.addColorStop(1,"transparent");
+    g.fillStyle = r; g.fillRect(px-6,suelo-8,12,12);
+  }
+}
+
+function medir(){
+  D = Math.min(devicePixelRatio || 1, 3);
+  W = innerWidth; H = innerHeight; suelo = H*.72;
+  c.width = fx.width = W*D; c.height = fx.height = H*D;
+  S = Math.min(4096, Math.ceil(Math.hypot(W,H)*D*1.12));
+  f.setTransform(D,0,0,D,0,0);
+  pintarCielo(); pintarCiudad();
+  estrellas = Array.from({length:320}, () => ({x:Math.random()*W*1.4-W*.2, y:Math.random()*suelo*1.2-H*.15, r:Math.random()*1.1+.3, f:Math.random()*6}));
+}
+
+// ---------- FUEGOS ARTIFICIALES ----------
+const COLORES = ["#ffd27a","#ff5f7e","#7fd0ff","#b98cff","#8dffb0","#ffffff"];
+function lanzar(px, py){
+  const cerca = azoteas.filter(a => Math.abs(a.x-px) < 60);
+  const o = cerca[Math.floor(Math.random()*cerca.length)] || {x:px, y:suelo};
+  const meta = Math.min(py, o.y-70), T = 60+Math.random()*20;
+  cohetes.push({x:o.x, y:o.y, vx:(px-o.x)/T, vy:2*(meta-o.y)/T, g:2*(o.y-meta)/T/T, t:T});
+  destello = Math.max(destello,.35); colorDestello = "#ffb060";
+}
+function chispa(x,y,vx,vy,vz,color,gasto,peso,brilla){
+  chispas.push({ox:x,oy:y,x:0,y:0,z:0,vx,vy,vz,color,gasto,peso,brilla,vida:1});
+}
+function estallar(px,py){
+  const i0 = Math.floor(Math.random()*COLORES.length), color = COLORES[i0], otro = COLORES[(i0+2)%COLORES.length];
+  const tipo = Math.floor(Math.random()*4), v = Math.min(W,H)*(.009+Math.random()*.005);
+  const n = tipo===2 ? 90 : 230;
+  for (let i=0;i<n;i++){
+    let a = Math.random()*Math.PI*2, z = Math.random()*2-1, r = Math.sqrt(1-z*z);
+    let vx = Math.cos(a)*r, vy = Math.sin(a)*r, vz = z;
+    if (tipo===2){ a = i/n*Math.PI*2; vx = Math.cos(a); vy = Math.sin(a)*.4; vz = Math.sin(a)*.9; }
+    const k = tipo!==2 && i%4===0 ? .5 : 1;
+    chispa(px,py,vx*v*k,vy*v*k,vz*v*k, tipo===1 ? "#ffc466" : k<1 ? otro : color,
+      tipo===1 ? .007+Math.random()*.003 : .011+Math.random()*.007, tipo===1 ? .05 : .032, tipo===3);
+  }
+  const luz = f.createRadialGradient(px,py,0,px,py,v*14);
+  luz.addColorStop(0,"#fff"); luz.addColorStop(.2,color); luz.addColorStop(1,"transparent");
+  f.globalCompositeOperation = "lighter"; f.globalAlpha = .75; f.fillStyle = luz;
+  f.fillRect(px-v*14,py-v*14,v*28,v*28);
+  destello = 1; colorDestello = color;
+}
+function trazo(x1,y1,x2,y2,color,ancho,alfa){
+  f.globalAlpha = alfa; f.strokeStyle = color; f.lineWidth = ancho;
+  f.beginPath(); f.moveTo(x1,y1); f.lineTo(x2,y2); f.stroke();
+}
+function fuegos(){
+  f.globalCompositeOperation = "destination-out";
+  f.globalAlpha = .17; f.fillStyle = "#000"; f.fillRect(0,0,W,H);
+  f.globalCompositeOperation = "lighter"; f.lineCap = "round";
+  cohetes = cohetes.filter(k => {
+    const ax = k.x, ay = k.y; k.x += k.vx; k.y += k.vy; k.vy += k.g;
+    trazo(ax,ay,k.x,k.y,"#ffb050",6,.25);
+    trazo(ax,ay,k.x,k.y,"#fff2cc",2,1);
+    chispa(k.x,k.y,(Math.random()-.5)*.8,Math.random()*1.2,0,"#ffbe6a",.06,.03,false);
+    if (--k.t > 0) return true;
+    estallar(k.x,k.y); return false;
+  });
+  chispas = chispas.filter(p => (p.vida -= p.gasto) > 0);
+  for (const p of chispas){
+    const s1 = 420/(420+p.z), ax = p.ox+p.x*s1, ay = p.oy+p.y*s1;
+    p.vx *= .965; p.vz *= .965; p.vy = p.vy*.965+p.peso;
+    p.x += p.vx; p.y += p.vy; p.z += p.vz;
+    const s = 420/(420+p.z), bx = p.ox+p.x*s, by = p.oy+p.y*s;
+    const alfa = Math.min(1,p.vida*s*s);
+    if (p.brilla && p.vida<.45){
+      if (Math.random()<.25) trazo(bx,by,bx+.1,by,"#fff",3.5*s,1);
+      continue;
+    }
+    trazo(ax,ay,bx,by,p.color,5*s*s,alfa*.16);
+    trazo(ax,ay,bx,by,p.vida>.8 ? "#fff" : p.color,1.7*s*s,alfa);
+  }
+}
+
+// ---------- ANIMACIÓN ----------
+function dibujar(ms){
+  const t = quieto ? 0 : (ms||0)/1000;
+  fuegos();
+  x.setTransform(1,0,0,1,0,0);
   x.globalCompositeOperation = "source-over"; x.globalAlpha = 1;
-  ciudad();
+  x.save();
+  x.translate(c.width/2 + Math.sin(t/23)*c.width*.025, c.height/2);
+  x.rotate(t*.012);
+  x.drawImage(cielo,-S/2,-S/2);
+  // segunda capa que respira, para dar profundidad
+  x.globalCompositeOperation = "lighter"; x.globalAlpha = .13+.05*Math.sin(t*.7);
+  x.rotate(Math.sin(t*.21)*.035); x.scale(1.05+.03*Math.sin(t*.33), 1.05+.03*Math.sin(t*.33));
+  x.drawImage(cielo,-S/2,-S/2);
+  x.restore();
+  x.setTransform(D,0,0,D,0,0);
+  x.fillStyle = "#fff";
+  // estrellas que giran: las más grandes van más rápido (paralaje)
+  const cx = W*.5, cy = H*.45;
+  for (const e of estrellas){
+    const dx = e.x-cx, dy = e.y-cy, a = t*.018*(.5+e.r*1.6), co = Math.cos(a), se = Math.sin(a);
+    const ex = cx+dx*co-dy*se, ey = cy+dx*se+dy*co;
+    x.globalAlpha = .5+.45*Math.sin(t*3+e.f*5);
+    x.beginPath(); x.arc(ex,ey,e.r,0,7); x.fill();
+    if (e.r>1.2){ x.fillRect(ex-e.r*3,ey-.3,e.r*6,.6); x.fillRect(ex-.3,ey-e.r*3,.6,e.r*6); }
+  }
+  // estrella fugaz cada pocos segundos
+  const paso = Math.floor(t/4), q = (t%4)/.9;
+  if (t && q<1){
+    const sx = W*((paso*.618)%1)+q*W*.4, sy = H*(.08+(paso*.377)%.3)+q*H*.12;
+    const cola = x.createLinearGradient(sx-W*.14,sy-H*.042,sx,sy);
+    cola.addColorStop(0,"transparent"); cola.addColorStop(1,"#fff");
+    x.globalAlpha = Math.sin(q*Math.PI); x.strokeStyle = cola; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(sx-W*.14,sy-H*.042); x.lineTo(sx,sy); x.stroke();
+  }
+  x.globalCompositeOperation = "lighter"; x.globalAlpha = 1;
+  x.drawImage(fx,0,0,W,H);
+  x.globalCompositeOperation = "source-over";
+  x.drawImage(urbe,0,0,W,H);
+  // río nocturno: copia la escena de arriba y la refleja con ondas
+  const alto = H-suelo;
+  if (espejo.width !== Math.ceil(W) || espejo.height !== Math.ceil(suelo)){ espejo.width = Math.ceil(W); espejo.height = Math.ceil(suelo); }
+  const m = espejo.getContext("2d");
+  m.drawImage(c,0,0,c.width,suelo*D,0,0,espejo.width,espejo.height);
+  x.fillStyle = "#030814"; x.fillRect(0,suelo,W,alto);
+  for (let y = 0; y < alto; y += 2){
+    const hondo = y/alto;
+    const dx = Math.sin(y*.38-t*2.4)*(1+hondo*7) + Math.sin(y*.11+t*1.3)*hondo*6;
+    const sy = Math.max(0, suelo-2-y*1.7 + Math.sin(y*.23-t*3)*hondo*8);
+    x.globalAlpha = .8*(1-hondo*.6);
+    x.drawImage(espejo,0,sy,espejo.width,2,dx-12,suelo+y,W+24,2.3);
+    // los fuegos brillan más en el agua
+    x.globalCompositeOperation = "lighter"; x.globalAlpha = .9*(1-hondo*.5);
+    x.drawImage(fx,0,sy*D,c.width,2*D,dx*1.8,suelo+y,W,2.3);
+    x.globalCompositeOperation = "source-over";
+  }
+  // destellos sobre las ondas, teñidos por la última explosión
+  x.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 130; i++){
+    const hondo = (i*.618)%1, gx = ((i*137.5 + t*(6+hondo*14))%(W+40))-20;
+    x.globalAlpha = Math.max(0, Math.sin(t*2.2+i*1.7))*(.12+destello*.35);
+    x.fillStyle = destello > .15 ? colorDestello : "#9fc0ff";
+    x.fillRect(gx, suelo+3+hondo*(alto-6), 4+hondo*22, .7+hondo);
+  }
+  x.globalCompositeOperation = "source-over"; x.globalAlpha = .5;
+  x.fillStyle = "#ffc98a"; x.fillRect(0,suelo-.5,W,1);
+  x.globalAlpha = 1;
+  if (destello > .02){
+    x.globalCompositeOperation = "lighter"; x.globalAlpha = destello*.07;
+    x.fillStyle = colorDestello; x.fillRect(0,0,W,H);
+    destello *= .92;
+  }
   requestAnimationFrame(dibujar);
 }
-let cohetes = [];
-function lanzar(px, meta){
-  const y = H - altoUrbe*.4;
-  cohetes.push({x:px, y, meta:Math.min(meta, y-60), v:H*.009+Math.random()*2});
-}
-function fuego(px,py){
-  const color = colores[1+Math.floor(Math.random()*4)];
-  for (let i=0;i<70;i++){
-    const a = Math.random()*Math.PI*2, v = Math.random()*4+1;
-    chispas.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vida:1,color});
-  }
-}
-let previo = null;
-c.onpointerdown = e => { previo = e.clientY; lanzar(e.clientX,e.clientY); };
-c.onpointermove = e => {
-  if (previo === null) return;
-  inclinacion = Math.min(1.5, Math.max(.2, inclinacion + (previo - e.clientY)*.005));
-  previo = e.clientY;
-};
-onpointerup = onpointercancel = () => previo = null;
-setInterval(() => { if (!quieto) lanzar(W*(.08+Math.random()*.84), H*(.24+Math.random()*.36)); }, 800);
-dibujar();
+
+let espera;
+addEventListener("resize", () => { clearTimeout(espera); espera = setTimeout(medir,200); });
+c.onpointerdown = e => lanzar(e.clientX,e.clientY);
+medir();
+const alAzar = () => lanzar(W*(.1+Math.random()*.8), H*(.24+Math.random()*.32));
+alAzar();
+if (!quieto) setInterval(() => { if (!document.hidden) alAzar(); }, 900);
+requestAnimationFrame(dibujar);
 </script>
 </body>
 </html>
